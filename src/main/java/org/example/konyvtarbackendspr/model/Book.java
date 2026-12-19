@@ -2,7 +2,6 @@ package org.example.konyvtarbackendspr.model;
 
 
 import jakarta.persistence.*;
-import jdk.jfr.Category;
 
 @Entity
 @Table(name="books")
@@ -16,7 +15,7 @@ public class Book {
     private String author;
     private String description;
 
-    @ManyToMany
+    @ManyToOne
     @JoinColumn(name = "category_id")
     private Category category;
 
