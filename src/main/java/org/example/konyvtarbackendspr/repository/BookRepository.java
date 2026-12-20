@@ -24,4 +24,13 @@ SELECT new org.example.konyvtarbackendspr.dto.BookDto(
         ORDER BY b.title
         """)
     List<BookDto> findBooksByCategory(@Param("categId") Integer categId);
+
+    @Query("""
+        SELECT new org.example.konyvtarbackendspr.dto.BookDto(
+            b.id, b.title, b.author, b.description, c.name, b.cover, b.rating)
+        FROM Book b JOIN b.category c
+        WHERE LOCATE(:searchedText, b.title) > 0
+        ORDER BY b.title
+        """)
+    List<BookDto> findBooksByTitle(@Param("searchedText") String searchedText);
 }
