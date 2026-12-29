@@ -59,6 +59,13 @@ public class BookRepositoryTest {
                 .containsExactly("Alapítvány", "Gyilkosság az Orient expresszen");
     }
 
+    @Test
+    void findBooksByAuthor_matchesSubstring() {
+        List<BookDto> books = bookRepository.findBooksByAuthor("Asimov");
+
+        assertThat(books).extracting(BookDto::title).containsExactly("Alapítvány");
+    }
+
     private Category saveCategory(String name) {
         Category c = new Category();
         c.setName(name);
