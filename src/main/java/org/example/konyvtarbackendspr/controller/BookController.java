@@ -34,4 +34,9 @@ public class BookController {
     public List<BookDto> getBooksByTitle(@PathVariable String searchedText) {
         return bookRepository.findBooksByTitle(searchedText);
     }
+
+    @GetMapping("/books/author/{author}")
+    public List<BookDto> getBooksByAuthor(@PathVariable String author) {
+        return bookRepository.findBooksByAuthor(author);
+    }
 }
