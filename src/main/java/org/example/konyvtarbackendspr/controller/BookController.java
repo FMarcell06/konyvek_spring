@@ -1,13 +1,17 @@
 package org.example.konyvtarbackendspr.controller;
 
+import org.example.konyvtarbackendspr.dto.BookCreatedDto;
 import org.example.konyvtarbackendspr.dto.BookDto;
+import org.example.konyvtarbackendspr.dto.BookRequest;
+import org.example.konyvtarbackendspr.model.Book;
+import org.example.konyvtarbackendspr.model.Category;
 import org.example.konyvtarbackendspr.repository.BookRepository;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RestController;
+import org.example.konyvtarbackendspr.repository.CategRepo;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @CrossOrigin
@@ -15,9 +19,11 @@ import java.util.List;
 public class BookController {
 
     private final BookRepository bookRepository;
+    private final CategRepo categRepo;
 
-    public BookController(BookRepository bookRepository) {
+    public BookController(BookRepository bookRepository, CategRepo categRepo) {
         this.bookRepository = bookRepository;
+        this.categRepo = categRepo;
     }
 
     @GetMapping("/books/books")
@@ -38,5 +44,35 @@ public class BookController {
     @GetMapping("/books/author/{author}")
     public List<BookDto> getBooksByAuthor(@PathVariable String author) {
         return bookRepository.findBooksByAuthor(author);
+    }
+
+    @PostMapping("/books")
+    public ResponseEntity<?> addBook(@RequestBody BookRequest req) {
+        if (isEmpty(req.title()) || isEmpty(req.author()) || isEmpty(req.description())
+                || isEmpty(req.cover()) || req.categoryId() == null || req.rating() == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Minden mező kötelező!"));
+        }
+
+        Category category = categRepo.findById(req.categoryId()).orElse(null);
+        if (category == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "A megadott kategória nem létezik!"));
+        }
+        Book book = new Book();
+        book.setTitle(req.title());
+        book.setAuthor(req.author());
+        book.setDescription(req.description());
+        book.setCategory(category);
+        book.setCover(req.cover());
+        book.setRating(req.rating());
+
+        Book saved = bookRepository.save(book);
+
+        return ResponseEntity.ok(new BookCreatedDto(
+                saved.getId(), saved.getTitle(), saved.getAuthor(), saved.getDescription(),
+                saved.getCategory().getId(), saved.getCover(), saved.getRating()));
+    }
+
+    private boolean isEmpty(String s) {
+        return s == null || s.isBlank();
     }
 }
