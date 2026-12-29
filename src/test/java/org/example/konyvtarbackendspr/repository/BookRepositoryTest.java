@@ -1,10 +1,16 @@
 package org.example.konyvtarbackendspr.repository;
 
+import org.example.konyvtarbackendspr.dto.BookDto;
 import org.example.konyvtarbackendspr.model.Book;
 import org.example.konyvtarbackendspr.model.Category;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+
+import java.util.List;
+
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 public class BookRepositoryTest {
@@ -27,6 +33,16 @@ public class BookRepositoryTest {
         saveBook("Alapítvány", "Isaac Asimov", scifi);
         saveBook("Gyilkosság az Orient expresszen", "Agatha Christie", krimi);
     }
+
+    @Test
+    void findAllBooks_returnsAllWithCategoryName() {
+        List<BookDto> books = bookRepository.findAllBooks();
+
+        assertThat(books).hasSize(3);
+        assertThat(books).extracting(BookDto::category)
+                .containsExactlyInAnyOrder("Sci-fi", "Sci-fi", "Krimi");
+    }
+
     private Category saveCategory(String name) {
         Category c = new Category();
         c.setName(name);
