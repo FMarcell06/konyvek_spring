@@ -66,6 +66,12 @@ public class BookRepositoryTest {
         assertThat(books).extracting(BookDto::title).containsExactly("Alapítvány");
     }
 
+    @Test
+    void findBooksByAuthor_noMatch_returnsEmptyList() {
+        assertThat(bookRepository.findBooksByAuthor("Nincs ilyen szerző")).isEmpty();
+    }
+
+
     private Category saveCategory(String name) {
         Category c = new Category();
         c.setName(name);
