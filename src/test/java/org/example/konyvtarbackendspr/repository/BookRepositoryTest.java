@@ -43,6 +43,14 @@ public class BookRepositoryTest {
                 .containsExactlyInAnyOrder("Sci-fi", "Sci-fi", "Krimi");
     }
 
+    @Test
+    void findBooksByCategory_returnsOnlyThatCategory_sortedByTitle() {
+        List<BookDto> books = bookRepository.findBooksByCategory(scifi.getId());
+
+        assertThat(books).extracting(BookDto::title)
+                .containsExactly("Alapítvány", "Dűne");
+    }
+
     private Category saveCategory(String name) {
         Category c = new Category();
         c.setName(name);
