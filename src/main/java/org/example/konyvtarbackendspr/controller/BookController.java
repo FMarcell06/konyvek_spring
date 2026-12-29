@@ -1,8 +1,6 @@
 package org.example.konyvtarbackendspr.controller;
 
-import org.example.konyvtarbackendspr.dto.BookCreatedDto;
-import org.example.konyvtarbackendspr.dto.BookDto;
-import org.example.konyvtarbackendspr.dto.BookRequest;
+import org.example.konyvtarbackendspr.dto.*;
 import org.example.konyvtarbackendspr.model.Book;
 import org.example.konyvtarbackendspr.model.Category;
 import org.example.konyvtarbackendspr.repository.BookRepository;
@@ -85,5 +83,28 @@ public class BookController {
         }
         bookRepository.deleteById(id);
         return ResponseEntity.ok(Map.of("msg", "Sikeres törlés!"));
+    }
+
+    @PutMapping("/books/{id}")
+    public ResponseEntity<?> updateBook(@PathVariable Integer id, @RequestBody BookUpdateRequest req) {
+        if (isEmpty(req.title()) || isEmpty(req.author()) || isEmpty(req.description())
+                || isEmpty(req.cover()) || req.rating() == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Minden mező kötelező!"));
+        }
+        Book book = bookRepository.findById(id).orElse(null);
+        if (book == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "A megadott könyv nem létezik!"));
+        }
+
+        book.setTitle(req.title());
+        book.setAuthor(req.author());
+        book.setDescription(req.description());
+        book.setCover(req.cover());
+        book.setRating(req.rating());
+        bookRepository.save(book);
+
+        return ResponseEntity.ok(new BookUpdatedDto(
+                id, req.title(), req.author(), req.description(), req.cover(), req.rating()));
     }
 }
