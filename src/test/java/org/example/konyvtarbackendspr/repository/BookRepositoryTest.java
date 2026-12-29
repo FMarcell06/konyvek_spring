@@ -51,6 +51,14 @@ public class BookRepositoryTest {
                 .containsExactly("Alapítvány", "Dűne");
     }
 
+    @Test
+    void findBooksByTitle_matchesSubstring_sortedByTitle() {
+        List<BookDto> books = bookRepository.findBooksByTitle("a");
+
+        assertThat(books).extracting(BookDto::title)
+                .containsExactly("Alapítvány", "Gyilkosság az Orient expresszen");
+    }
+
     private Category saveCategory(String name) {
         Category c = new Category();
         c.setName(name);
