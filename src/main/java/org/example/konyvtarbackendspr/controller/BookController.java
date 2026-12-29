@@ -7,6 +7,7 @@ import org.example.konyvtarbackendspr.model.Book;
 import org.example.konyvtarbackendspr.model.Category;
 import org.example.konyvtarbackendspr.repository.BookRepository;
 import org.example.konyvtarbackendspr.repository.CategRepo;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -74,5 +75,15 @@ public class BookController {
 
     private boolean isEmpty(String s) {
         return s == null || s.isBlank();
+    }
+
+    @DeleteMapping("/books/{id}")
+    public ResponseEntity<?> deleteBooks(@PathVariable Integer id) {
+        if (!bookRepository.existsById(id)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "A megadott könyv nem létezik!"));
+        }
+        bookRepository.deleteById(id);
+        return ResponseEntity.ok(Map.of("msg", "Sikeres törlés!"));
     }
 }
